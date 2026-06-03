@@ -1,0 +1,2 @@
+// apps.js
+module.exports = [];

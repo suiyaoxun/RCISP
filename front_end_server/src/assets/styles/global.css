@@ -1,0 +1,298 @@
+/* 全局CSS变量 - 暖色亮色体系（红色文化党建庆典主题） */
+:root {
+  /* ===== 主色调：中国红系 ===== */
+  --primary:         #C0281A;   /* 正红，与登录页背景同色系 */
+  --primary-dark:    #9B1F13;   /* 深红，用于hover/按钮加深 */
+  --primary-light:   #E03A2A;   /* 亮红，用于高亮文字 */
+  --primary-ultra:   #F04535;   /* 最亮红，用于强调 */
+  --primary-bg:      rgba(192,40,26,0.08);  /* 红色背景色块 */
+  --primary-glow:    rgba(192,40,26,0.20);
+
+  /* ===== 金色系：党建金 ===== */
+  --gold:            #C8860A;   /* 主金色（深沉） */
+  --gold-mid:        #E0A020;   /* 中金色 */
+  --gold-light:      #F0BE40;   /* 亮金色，标题和强调 */
+  --gold-bright:     #FFD700;   /* 最亮金，仅用于星级/图标 */
+  --gold-bg:         rgba(224,160,32,0.10); /* 金色背景色块 */
+  --gold-glow:       rgba(224,160,32,0.25);
+
+  /* ===== 背景色系：暖色亮色，5个层次 ===== */
+  --bg-page:         #FDF4E7;   /* 页面底色：极浅暖米色 */
+  --bg-main:         #F9EDD8;   /* 主内容区：浅杏色 */
+  --bg-card:         #FFFFFF;   /* 卡片：纯白（毛玻璃感） */
+  --bg-card-warm:    #FFF8EE;   /* 暖白卡片 */
+  --bg-panel:        rgba(255,248,238,0.92); /* 面板半透明暖白 */
+  --bg-hover:        #FFF0D6;   /* hover态 */
+
+  /* 毛玻璃效果（与登录页卡片一致） */
+  --glass-bg:        rgba(255,255,255,0.88);
+  --glass-border:    rgba(255,255,255,0.60);
+  --glass-shadow:    0 8px 32px rgba(192,40,26,0.12);
+
+  /* ===== 导航栏：深红色（与登录页配套） ===== */
+  --nav-bg:          #8B1A0E;   /* 导航背景：深红 */
+  --nav-border:      rgba(240,190,64,0.4);
+  --nav-text:        #F9E8C0;   /* 导航文字：米金 */
+  --nav-text-hover:  #FFD700;   /* 导航hover：亮金 */
+  --nav-active-line: #FFD700;   /* 激活下划线：金 */
+
+  /* ===== 文字色系：深色（因为背景是亮色） ===== */
+  --text-primary:    #3A1508;   /* 主文字：深红棕 */
+  --text-secondary:  #7A3520;   /* 次要文字：中红棕 */
+  --text-tertiary:   #A86040;   /* 弱化文字：浅红棕 */
+  --text-muted:      #C49070;   /* 最弱：浅暖棕 */
+  --text-on-red:     #FFF0D0;   /* 红色背景上的文字：浅金米 */
+  --text-on-dark:    #F9E8C0;   /* 深色背景上的文字 */
+
+  /* ===== 边框 ===== */
+  --border-gold:     rgba(200,134,10,0.40);  /* 金色边框 */
+  --border-red:      rgba(192,40,26,0.25);   /* 红色边框 */
+  --border-light:    rgba(200,134,10,0.15);  /* 淡金色边框 */
+  --border-card:     rgba(200,134,10,0.20);  /* 卡片边框 */
+
+  /* 旧变量兼容 */
+  --border-primary:   var(--border-gold);
+  --border-secondary: var(--border-red);
+
+  /* ===== 事理关系颜色（饱和度调低以适应亮色背景） ===== */
+  --rel-follows:   #1A6EB5;   /* 顺承：深蓝 */
+  --rel-causes:    #C0281A;   /* 因果：正红 */
+  --rel-enables:   #1A8050;   /* 使能：深绿 */
+  --rel-contains:  #8A8A7A;   /* 包含：暖灰 */
+  --rel-involved:  #7040A0;   /* 参与：深紫 */
+
+  /* ===== 功能语义色 ===== */
+  --success:  #1A8050;
+  --warning:  #C8860A;
+  --danger:   #C0281A;
+  --info:     #1A6EB5;
+
+  /* 向下兼容 - 保留旧变量名指向新值 */
+  --bg-primary: var(--bg-main);
+  --bg-secondary: var(--bg-card-warm);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body, html {
+  min-height: 100%;
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.el-card,
+.el-dialog,
+.el-table,
+.el-form,
+.el-input__inner,
+.el-select {
+  border-radius: 14px !important;
+}
+
+.page-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 18px;
+  box-shadow: 0 14px 35px rgba(0,0,0,0.04);
+  padding: 18px;
+}
+
+.section-title-base {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+
+/* ===== 全局滚动条 ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(192,40,26,0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(192,40,26,0.4); }
+
+/* ===== ElementUI 亮色主题适配 ===== */
+.el-menu--horizontal > .el-menu-item {
+  color: var(--nav-text) !important;
+  border-bottom: 2px solid transparent !important;
+  height: 50px !important;
+  line-height: 50px !important;
+  font-size: 13px !important;
+  padding: 0 12px !important;
+  transition: all 0.2s !important;
+}
+.el-menu--horizontal > .el-menu-item.is-active,
+.el-menu--horizontal > .el-menu-item:hover {
+  color: var(--nav-text-hover) !important;
+  border-bottom-color: var(--nav-active-line) !important;
+  background: rgba(255,255,255,0.08) !important;
+}
+
+/* ===== MyPro 顶部导航收窄和激活样式 ===== */
+.top-nav .navbar__item {
+  font-size: 13px !important;
+  padding: 0 12px !important;
+}
+.navbar--black .navbar__item.is-active {
+  color: var(--nav-text-hover) !important;
+  border-bottom: 3px solid var(--nav-active-line) !important;
+  font-weight: 600 !important;
+}
+.navbar--black .navbar__item:hover {
+  color: var(--nav-text-hover) !important;
+  border-bottom: 2px solid rgba(255,215,0,0.6) !important;
+}
+.nav-title-cn {
+  font-size: clamp(12px, 1.2vw, 15px) !important;
+  white-space: nowrap !important;
+}
+
+/* ===== 页面切换淡入淡出 ===== */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+.fade-enter, .fade-leave-to {
+  opacity: 0;
+}
+
+.el-checkbox__label { color: var(--text-secondary); font-size: 12px; }
+.el-checkbox__inner { 
+  background: var(--bg-card) !important; 
+  border-color: var(--border-light) !important; 
+}
+.el-checkbox__input.is-checked .el-checkbox__inner { 
+  background: var(--primary) !important; 
+  border-color: var(--primary) !important; 
+}
+
+.el-input__inner {
+  background: var(--bg-card) !important;
+  border-color: var(--border-light) !important;
+  color: var(--text-primary) !important;
+  transition: border-color 0.15s !important;
+}
+.el-input__inner:focus {
+  border-color: var(--border-gold) !important;
+}
+
+.el-button--primary {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+.el-button--primary:hover {
+  background: var(--primary-dark) !important;
+  border-color: var(--primary-dark) !important;
+}
+
+/* ===== 导航栏主题样式 ===== */
+/* MyPro navbar 主题适配 */
+.navbar--black .top-nav,
+.navbar--black header {
+  background: linear-gradient(90deg, #7A1509 0%, #9B1F13 40%, #7A1509 100%) !important;
+  border-bottom: 1px solid var(--nav-border) !important;
+  box-shadow: 0 2px 12px rgba(100, 10, 5, 0.35) !important;
+}
+
+.navbar--black .navbar__item {
+  color: var(--nav-text) !important;
+  font-size: 14px !important;
+  transition: all 0.2s !important;
+}
+
+.navbar--black .navbar__item:hover,
+.navbar--black .navbar__item.is-active {
+  color: var(--nav-text-hover) !important;
+  background: rgba(255,255,255,0.08) !important;
+  border-bottom-color: var(--nav-active-line) !important;
+}
+
+.navbar__title,
+.top-nav .nav-title-cn {
+  color: var(--gold-light) !important;
+  font-family: "Source Han Serif CN", STSong, serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+}
+
+.top-nav .nav-title-en {
+  color: rgba(240,190,64,0.65) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* 登录页和首页背景适配 */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body, html {
+  min-height: 100%;
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.el-card,
+.el-dialog,
+.el-table,
+.el-form,
+.el-input__inner,
+.el-select {
+  border-radius: 14px !important;
+}
+
+.page-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 18px;
+  box-shadow: 0 14px 35px rgba(0,0,0,0.04);
+  padding: 18px;
+}
+
+.section-title-base {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+
+body, html {
+  background: var(--bg-main);
+}
+
+
+

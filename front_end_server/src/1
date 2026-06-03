@@ -1,0 +1,338 @@
+<template>
+  <div style="position:absolute;width:100%;height:100%;background:#f5f5f5;">
+    <div ref="chartContainer" style="width:100%;height:100%;"></div>
+  </div>
+</template>
+
+<script>
+import * as echarts from 'echarts'
+import axios from '$ui/utils/axios'
+import dataServerIp from '../assets/js/dataserverip'
+
+axios.defaults.baseURL = dataServerIp.dataServerIp
+
+export default {
+  name: 'tongyongkg',
+  
+  data() {
+    return {
+      chart: null,
+      nodeSet: new Set(),
+      edgeSet: new Set()
+    }
+  },
+
+  mounted() {
+    console.log('🎬 [tongyongkg] 组件挂载')
+    console.log('📐 [tongyongkg] 容器尺寸:', {
+      width: this.$refs.chartContainer.clientWidth,
+      height: this.$refs.chartContainer.clientHeight
+    })
+    
+    this.$nextTick(() => {
+      this.initChart()
+      this.loadInitGraph()
+    })
+  },
+
+  methods: {
+    initChart() {
+      console.log('🎨 [tongyongkg] 初始化 ECharts')
+      
+      if (!this.$refs.chartContainer) {
+        console.error('❌ [tongyongkg] 容器不存在')
+        return
+      }
+
+      this.chart = echarts.init(this.$refs.chartContainer)
+      
+      console.log('✅ [tongyongkg] ECharts 实例创建成功')
+      
+      // 监听点击事件
+      this.chart.on('click', params => {
+        if (params.dataType === 'node') {
+          console.log('👆 [tongyongkg] 单击节点:', params.data.name)
+        }
+      })
+      
+      // 监听双击事件
+      this.chart.on('dblclick', params => {
+        if (params.dataType === 'node') {
+          this.dblclickNode(params)
+        }
+      })
+
+      // 监听渲染完成
+      this.chart.on('finished', () => {
+        console.log('✅ [tongyongkg] 图表渲染完成')
+      })
+    },
+
+    loadInitGraph() {
+      console.log('🚀 [tongyongkg] 开始加载长征事理图谱...')
+
+      axios.get('/datarecommendation/knowledgeGraph')
+        .then(res => {
+          console.log('✅ [tongyongkg] 接口返回:', res.data)
+
+          const nodes = res.data.data || []
+          const links = res.data.links || []
+
+          console.log('📊 [tongyongkg] 数据统计:')
+          console.log('   节点数:', nodes.length)
+          console.log('   关系数:', links.length)
+
+          if (nodes.length === 0) {
+            console.error('❌ [tongyongkg] 没有节点数据')
+            this.$message?.error('没有可显示的图谱数据')
+            return
+          }
+
+          // 验证数据格式
+          console.log('🔍 [tongyongkg] 验证第一个节点:', nodes[0])
+          console.log('🔍 [tongyongkg] 验证第一条关系:', links[0])
+
+          // 检查必需字段
+          const firstNode = nodes[0]
+          if (!firstNode.id || !firstNode.name) {
+            console.error('❌ [tongyongkg] 节点缺少必需字段')
+            return
+          }
+
+          // 记录已有节点和边
+          nodes.forEach(n => this.nodeSet.add(n.id))
+          links.forEach(l => this.edgeSet.add(l.id))
+
+          this.renderChart(nodes, links)
+
+          console.log(`✅ [tongyongkg] 成功加载: ${nodes.length}个节点, ${links.length}条关系`)
+        })
+        .catch(err => {
+          console.error('❌ [tongyongkg] 加载失败:', err)
+          this.$message?.error('无法加载长征事理图谱')
+        })
+    },
+
+    renderChart(nodes, links) {
+      console.log('🎨 [tongyongkg] 开始渲染图表...')
+
+      // 修复：将 category 映射到索引
+      const categoryMap = {}
+      const categoryNames = []
+      
+      nodes.forEach(node => {
+        const catValue = node.value || node.category || 'Unknown'
+        if (!(catValue in categoryMap)) {
+          categoryMap[catValue] = categoryNames.length
+          categoryNames.push(catValue)
+        }
+        // 重新设置 category 为索引
+        node.category = categoryMap[catValue]
+      })
+
+      const categories = categoryNames.map(name => ({ name }))
+
+      console.log('📋 [tongyongkg] 分类信息:')
+      console.log('   分类列表:', categoryNames)
+      console.log('   分类映射:', categoryMap)
+      
+      // 验证 links 的 source/target 是否存在
+      const nodeIds = new Set(nodes.map(n => n.id))
+      const invalidLinks = links.filter(l => !nodeIds.has(l.source) || !nodeIds.has(l.target))
+      
+      if (invalidLinks.length > 0) {
+        console.warn('⚠️  [tongyongkg] 发现无效关系:', invalidLinks.length)
+        console.log('   示例:', invalidLinks[0])
+      }
+
+      // 过滤掉无效的 links
+      const validLinks = links.filter(l => nodeIds.has(l.source) && nodeIds.has(l.target))
+      
+      console.log('📊 [tongyongkg] 最终渲染数据:')
+      console.log('   有效节点:', nodes.length)
+      console.log('   有效关系:', validLinks.length)
+      console.log('   分类数:', categories.length)
+
+      const option = {
+        title: {
+          text: '长征事理图谱',
+          left: 'center',
+          top: 10,
+          textStyle: {
+            fontSize: 20
+          }
+        },
+        tooltip: {
+          trigger: 'item',
+          formatter: params => {
+            if (params.dataType === 'node') {
+              return `<b>${params.data.name}</b><br/>类型: ${params.data.value || '未知'}`
+            } else if (params.dataType === 'edge') {
+              return params.data.name || params.data.value || '关系'
+            }
+            return params.name
+          }
+        },
+        legend: {
+          data: categoryNames,
+          orient: 'horizontal',
+          top: 40,
+          left: 'center'
+        },
+        series: [
+          {
+            type: 'graph',
+            layout: 'force',
+            data: nodes,
+            links: validLinks,
+            categories: categories,
+            roam: true,
+            draggable: true,
+            
+            label: {
+              show: true,
+              position: 'right',
+              formatter: '{b}',
+              fontSize: 12
+            },
+            
+            labelLayout: {
+              hideOverlap: true
+            },
+            
+            emphasis: {
+              focus: 'adjacency',
+              label: {
+                show: true,
+                fontSize: 14
+              },
+              lineStyle: {
+                width: 3
+              }
+            },
+            
+            force: {
+              repulsion: 500,        // 增大斥力，避免节点重叠
+              edgeLength: [100, 200], // 边的长度范围
+              gravity: 0.1,
+              friction: 0.6,
+              layoutAnimation: true
+            },
+            
+            lineStyle: {
+              color: 'source',
+              curveness: 0.2,
+              width: 2
+            },
+            
+            edgeSymbol: ['circle', 'arrow'],
+            edgeSymbolSize: [4, 8],
+            
+            itemStyle: {
+              borderWidth: 2,
+              borderColor: '#fff'
+            }
+          }
+        ],
+        
+        animationDuration: 1500,
+        animationEasingUpdate: 'quinticInOut'
+      }
+
+      console.log('📝 [tongyongkg] ECharts 配置:')
+      console.log('   series[0].data.length:', option.series[0].data.length)
+      console.log('   series[0].links.length:', option.series[0].links.length)
+      console.log('   series[0].categories.length:', option.series[0].categories.length)
+
+      try {
+        console.log('🎨 [tongyongkg] 执行 setOption...')
+        this.chart.clear()
+        this.chart.setOption(option, true)
+        console.log('✅ [tongyongkg] setOption 完成')
+        
+        // 等待渲染完成后检查
+        setTimeout(() => {
+          const renderedNodes = this.chart.getOption().series[0].data
+          console.log('🔍 [tongyongkg] 渲染后节点数:', renderedNodes.length)
+          
+          // 检查节点是否有坐标
+          const firstRendered = renderedNodes[0]
+          console.log('🔍 [tongyongkg] 第一个节点坐标:', {
+            x: firstRendered.x,
+            y: firstRendered.y
+          })
+          
+          if (firstRendered.x === undefined || firstRendered.y === undefined) {
+            console.warn('⚠️  [tongyongkg] 节点没有坐标，force 布局可能未生效')
+          }
+        }, 2000)
+        
+      } catch (err) {
+        console.error('❌ [tongyongkg] setOption 失败:', err)
+        throw err
+      }
+    },
+
+    dblclickNode(params) {
+      console.log('🔍 [tongyongkg] 双击展开节点:', params.data.name, params.data.id)
+
+      axios.get('/datarecommendation/productKgClick', {
+        params: { id: params.data.id }
+      })
+        .then(res => {
+          const newNodes = res.data.data || []
+          const newLinks = res.data.links || []
+
+          console.log('📥 [tongyongkg] 获取到新数据:', {
+            nodes: newNodes.length,
+            links: newLinks.length
+          })
+
+          let addedNodes = 0
+          let addedLinks = 0
+
+          const currentOption = this.chart.getOption()
+          const currentNodes = [...currentOption.series[0].data]
+          const currentLinks = [...currentOption.series[0].links]
+
+          newNodes.forEach(n => {
+            if (!this.nodeSet.has(n.id)) {
+              currentNodes.push(n)
+              this.nodeSet.add(n.id)
+              addedNodes++
+            }
+          })
+
+          newLinks.forEach(l => {
+            if (!this.edgeSet.has(l.id)) {
+              currentLinks.push(l)
+              this.edgeSet.add(l.id)
+              addedLinks++
+            }
+          })
+
+          if (addedNodes > 0 || addedLinks > 0) {
+            console.log(`✅ [tongyongkg] 新增: ${addedNodes}个节点, ${addedLinks}条关系`)
+            this.renderChart(currentNodes, currentLinks)
+          } else {
+            console.log('ℹ️  [tongyongkg] 没有新数据')
+          }
+        })
+        .catch(err => {
+          console.error('❌ [tongyongkg] 展开失败:', err)
+        })
+    }
+  },
+
+  beforeDestroy() {
+    if (this.chart) {
+      console.log('🗑️  [tongyongkg] 销毁图表')
+      this.chart.dispose()
+      this.chart = null
+    }
+  }
+}
+</script>
+
+<style scoped>
+</style>

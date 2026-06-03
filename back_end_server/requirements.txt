@@ -1,0 +1,48 @@
+# Back-end Python dependencies for back_end_server
+# This file is generated from the venv installed packages.
+
+# Core web / framework
+Flask==3.1.2
+Flask-Cors==6.0.2
+Flask-SQLAlchemy==3.1.1
+Werkzeug==3.1.5
+
+# HTTP, async, utils
+requests==2.32.5
+httpx==0.28.1
+httpcore==1.0.9
+uvicorn==0.39.0
+
+# Database / graph
+py2neo==2021.2.4
+
+# Data science
+numpy==2.0.2
+pandas==2.3.3
+
+# Machine learning / NLP
+torch==2.8.0
+transformers==4.57.6
+sentence-transformers==5.1.2
+huggingface-hub==0.36.2
+tokenizers==0.22.2
+safetensors==0.7.0
+onnxruntime==1.19.2
+scikit-learn==1.6.1
+scipy==1.13.1
+
+# Chroma / vector DB
+chromadb==1.5.9
+
+# Other runtime deps
+python-dotenv==1.2.1
+openai==2.38.0
+jsonschema==4.25.1
+orjson==3.11.5
+typing-extensions==4.15.0
+rich==15.0.0
+tqdm==4.67.3
+
+# Optional / tooling (keep for reproducibility)
+pip==22.0.4
+setuptools==58.1.0
